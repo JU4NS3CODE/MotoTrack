@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MotoTrack — Bitácora y Calendario AKT TTR 200</title>
+    <!-- PWA & Iconografía -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f1419">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MotoTrack">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -97,14 +105,20 @@
                         </div>
                     </div>
 
-                    <!-- Botón Configuración de Moto -->
-                    <button onclick="openBikeConfigModal()" class="md:hidden bg-graphite-800 border border-graphite-700 hover:border-ttr-lime text-gray-300 hover:text-white p-2.5 rounded-xl transition">
-                        <i class="fa-solid fa-sliders"></i>
-                    </button>
+                    <!-- Botones Móvil (Alertas y Configuración) -->
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button onclick="openAlertsModal()" class="relative bg-graphite-800 border border-graphite-700 hover:border-amber-400 text-amber-400 p-2.5 rounded-xl transition" title="Centro de Alertas y Recordatorios">
+                            <i class="fa-solid fa-bell"></i>
+                            <span id="alertBadgeMobile" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-mono font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                        <button onclick="openBikeConfigModal()" class="bg-graphite-800 border border-graphite-700 hover:border-ttr-lime text-gray-300 hover:text-white p-2.5 rounded-xl transition" title="Configuración">
+                            <i class="fa-solid fa-sliders"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Bloque Central Telemetría Odómetro -->
-                <div class="flex items-center justify-between md:justify-end gap-3 bg-graphite-800 border border-graphite-700 p-2.5 rounded-2xl">
+                <div class="flex items-center justify-between md:justify-end gap-2.5 bg-graphite-800 border border-graphite-700 p-2.5 rounded-2xl">
                     <div class="flex items-center space-x-3 px-2">
                         <i class="fa-solid fa-gauge-high text-ttr-lime text-2xl animate-pulse"></i>
                         <div>
@@ -129,7 +143,19 @@
                         <span class="hidden sm:inline">Registrar</span> KM
                     </button>
 
-                    <button onclick="openBikeConfigModal()" class="hidden md:flex bg-graphite-700 hover:bg-graphite-600 text-white p-2.5 rounded-xl transition items-center justify-center">
+                    <!-- Botón Instalar PWA (se muestra solo si el navegador lo habilita) -->
+                    <button id="btnInstallPwa" onclick="triggerInstallPwa()" class="hidden bg-ttr-blue/15 hover:bg-ttr-blue/25 border border-ttr-blue/50 text-ttr-blue font-bold text-xs px-3 py-2.5 rounded-xl items-center gap-1.5 transition" title="Instalar MotoTrack en tu dispositivo">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span class="hidden lg:inline">Instalar</span>
+                    </button>
+
+                    <!-- Botón Centro de Alertas Desktop -->
+                    <button onclick="openAlertsModal()" class="hidden md:flex relative bg-graphite-700 hover:bg-graphite-600 text-amber-400 p-2.5 rounded-xl transition items-center justify-center" title="Alertas y Recordatorios">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="alertBadgeDesktop" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-mono font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="openBikeConfigModal()" class="hidden md:flex bg-graphite-700 hover:bg-graphite-600 text-white p-2.5 rounded-xl transition items-center justify-center" title="Configuración de Moto">
                         <i class="fa-solid fa-sliders"></i>
                     </button>
                 </div>
@@ -139,6 +165,32 @@
 
     <!-- MAIN CONTAINER -->
     <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- BARRA RÁPIDA DE ALERTAS Y RECORDATORIO ANTI-OLVIDO -->
+        <section id="alertsQuickBar" class="mb-5 bg-graphite-800/90 border border-graphite-700 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bell-concierge"></i>
+                </div>
+                <div class="text-xs">
+                    <div class="font-bold text-white flex items-center gap-2 flex-wrap">
+                        <span>Centro de Alertas y Recordatorios</span>
+                        <span id="notifStatusPill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-graphite-700 text-gray-300">Sin activar</span>
+                    </div>
+                    <p id="alertsQuickSummary" class="text-gray-400 text-[11px] mt-0.5">
+                        Programa alertas en Google Calendar o activa avisos del navegador para no pasarte de kilometraje.
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openGoogleCalendarWeeklyOdo()" class="bg-graphite-900 hover:bg-graphite-700 border border-graphite-600 text-gray-200 font-bold text-[11px] px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar-plus text-ttr-lime"></i> Recordatorio Semanal KM
+                </button>
+                <button onclick="openAlertsModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-[11px] px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders"></i> Configurar Alertas
+                </button>
+            </div>
+        </section>
 
         <!-- ALERTA DE DESPEGUE & TARJETA DE GARANTÍA AKT (SOLO MODO NUEVA O < 1,000 KM) -->
         <section id="breakinWarrantySection" class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -168,7 +220,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-shield-halved text-ttr-blue text-lg"></i>
-                            <h3 class="font-bold text-white text-sm">Garantía Oficial AKT Motores</h3>
+                            <h3 class="font-bold text-white text-sm">Plan de Revisiones y Garantía AKT</h3>
                             <span class="text-[10px] bg-ttr-blue/20 text-ttr-blue font-mono font-bold px-2 py-0.5 rounded">24 Meses ó 24,000 KM</span>
                         </div>
                         <span id="warrantyStatusText" class="text-xs font-mono text-emerald-400 font-bold">VIGENTE</span>
@@ -177,7 +229,7 @@
                     <div class="grid grid-cols-2 gap-4 my-2">
                         <div>
                             <div class="flex justify-between text-[11px] text-gray-400 mb-1">
-                                <span>Límite Tiempo: 08/09/2028</span>
+                                <span id="warrantyEndDateLabel">Límite Tiempo: 08/09/2028</span>
                                 <span id="warrantyDaysPercent">0%</span>
                             </div>
                             <div class="w-full bg-graphite-900 h-2 rounded-full overflow-hidden border border-graphite-700">
@@ -196,11 +248,11 @@
                     </div>
                 </div>
 
-                <!-- Revisiones Gratuitas AKT -->
+                <!-- Revisiones AKT -->
                 <div class="mt-3 pt-3 border-t border-graphite-700/60">
                     <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-                        <span>Checklist de 5 Revisiones Gratuitas AKT</span>
-                        <span class="text-[10px] text-gray-500 font-normal">Marca según completes en concesionario</span>
+                        <span>Checklist de 5 Revisiones Periódicas</span>
+                        <span class="text-[10px] text-gray-500 font-normal">Marca según completes cada servicio</span>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                         <button onclick="toggleWarrantyRevision(0)" id="revBtn0" class="p-1.5 rounded-lg border text-center transition text-xs font-mono font-semibold flex flex-col items-center">
@@ -239,7 +291,7 @@
             </button>
 
             <button onclick="setFilterStatus('proximos')" class="bg-graphite-800 hover:bg-graphite-700 border-l-4 border-amber-500 p-3.5 rounded-xl text-left transition shadow">
-                <div class="text-xs font-bold uppercase text-gray-400">Próximos (1000 km)</div>
+                <div class="text-xs font-bold uppercase text-gray-400">Próximos</div>
                 <div class="flex items-baseline justify-between mt-1">
                     <span id="countProximos" class="text-2xl font-black text-amber-500 font-mono">0</span>
                     <i class="fa-solid fa-clock text-amber-500/40 text-lg"></i>
@@ -334,9 +386,13 @@
                 <!-- Calendario Grid -->
                 <div class="lg:col-span-2 bg-graphite-800 border border-graphite-700 rounded-2xl p-4 sm:p-6 shadow-xl">
                     <!-- Header Calendario -->
-                    <div class="flex items-center justify-between mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
                         <h2 id="calendarMonthYear" class="text-lg font-black text-white uppercase tracking-wider font-mono">---</h2>
                         <div class="flex items-center space-x-2">
+                            <button onclick="downloadAllUpcomingICS()" class="bg-ttr-lime/15 hover:bg-ttr-lime/25 border border-ttr-lime/40 text-ttr-lime text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Exportar todos los mantenimientos próximos al calendario del celular">
+                                <i class="fa-solid fa-calendar-arrow-down fa-calendar-plus"></i>
+                                <span class="hidden sm:inline">Exportar .ics</span>
+                            </button>
                             <button onclick="changeMonth(-1)" class="bg-graphite-900 border border-graphite-700 hover:border-ttr-lime text-white p-2 rounded-xl transition">
                                 <i class="fa-solid fa-chevron-left"></i>
                             </button>
@@ -563,7 +619,7 @@
 
     <!-- FOOTER -->
     <footer class="max-w-7xl mx-auto px-4 py-4 text-center text-xs text-gray-500 font-mono border-t border-graphite-800">
-        MotoTrack v2.0 — AKT TTR 200 Euro 3 • Todos los derechos reservados • Sistema con Persistencia Local
+        MotoTrack v2.1 PWA — AKT TTR 200 Euro 3 • Sistema con Persistencia Local y Alertas
     </footer>
 
     <!-- MODAL 1: REGISTRAR MANTENIMIENTO REALIZADO -->
@@ -639,7 +695,7 @@
 
             <form onsubmit="saveOdometerLog(event)" class="space-y-4 text-xs">
                 <div>
-                    <label class="block font-bold text-gray-300 mb-1">Nuevo Lectura de Kilometraje (KM)</label>
+                    <label class="block font-bold text-gray-300 mb-1">Nueva Lectura de Kilometraje (KM)</label>
                     <input type="number" id="modalOdoInput" required min="0" class="w-full bg-graphite-900 border border-graphite-700 rounded-xl px-3 py-2.5 text-white font-mono text-lg font-bold focus:outline-none focus:border-ttr-blue">
                 </div>
 
@@ -806,10 +862,112 @@
         </div>
     </div>
 
+    <!-- MODAL 5: CENTRO DE ALERTAS, NOTIFICACIONES Y RECORDATORIOS -->
+    <div id="modalAlerts" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-graphite-800 border border-graphite-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modalAlerts')" class="absolute top-4 right-4 text-gray-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500 flex items-center justify-center text-amber-400 font-bold">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-base">Centro de Alertas y Recordatorios</h3>
+                    <p class="text-xs text-gray-400">Avisos nativos del navegador y alarmas reales en tu calendario</p>
+                </div>
+            </div>
+
+            <!-- Bloque 1: Notificaciones del Navegador -->
+            <div class="bg-graphite-900 border border-graphite-700 rounded-xl p-4 mb-4 text-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-white text-sm"><i class="fa-solid fa-mobile-screen mr-1.5 text-ttr-lime"></i>Notificaciones al abrir la app</span>
+                    <span id="modalNotifPermBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-graphite-700 text-gray-300">---</span>
+                </div>
+                <p class="text-gray-400 leading-relaxed">
+                    Al abrir MotoTrack o actualizar el odómetro, te avisará con notificación del sistema si algún mantenimiento está vencido o dentro del umbral preventivo.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="requestBrowserNotifications()" class="bg-ttr-lime hover:bg-lime-400 text-black font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-bell"></i> Activar Notificaciones
+                    </button>
+                    <button type="button" onclick="checkAndTriggerAlerts(true)" class="bg-graphite-700 hover:bg-graphite-600 text-white font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-amber-400"></i> Probar Alerta Ahora
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bloque 2: Configuración de Umbrales -->
+            <form onsubmit="saveAlertsConfig(event)" class="space-y-4 text-xs mb-4">
+                <div class="bg-graphite-900 border border-graphite-700 rounded-xl p-4 space-y-3">
+                    <div class="font-bold text-white text-sm"><i class="fa-solid fa-gauge mr-1.5 text-ttr-blue"></i>Umbrales de Alerta Preventiva</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-gray-300 mb-1">Avisar cuando falten (KM)</label>
+                            <input type="number" id="alertUmbralKm" min="50" max="2000" required class="w-full bg-graphite-800 border border-graphite-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-ttr-lime">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-300 mb-1">Avisar cuando falten (Días)</label>
+                            <input type="number" id="alertUmbralDias" min="1" max="60" required class="w-full bg-graphite-800 border border-graphite-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-ttr-lime">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-graphite-800">
+                        <div class="font-bold text-white mb-2"><i class="fa-solid fa-rotate mr-1.5 text-amber-400"></i>Recordatorio Semanal de Odómetro</div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-gray-300 mb-1">Día de la semana</label>
+                                <select id="alertDiaSemanal" class="w-full bg-graphite-800 border border-graphite-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-ttr-lime">
+                                    <option value="SU">Domingo</option>
+                                    <option value="MO">Lunes</option>
+                                    <option value="TU">Martes</option>
+                                    <option value="WE">Miércoles</option>
+                                    <option value="TH">Jueves</option>
+                                    <option value="FR">Viernes</option>
+                                    <option value="SA">Sábado</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-gray-300 mb-1">Hora</label>
+                                <input type="time" id="alertHoraSemanal" required class="w-full bg-graphite-800 border border-graphite-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-ttr-lime">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="bg-ttr-blue hover:bg-sky-400 text-black font-extrabold px-4 py-2 rounded-xl transition">
+                            Guardar Preferencias
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Bloque 3: Alarmas con Celular Bloqueado (Google Calendar & .ics) -->
+            <div class="bg-graphite-900 border border-ttr-lime/30 rounded-xl p-4 text-xs space-y-3">
+                <div class="font-bold text-ttr-lime text-sm"><i class="fa-regular fa-calendar-check mr-1.5"></i>Alertas con el celular bloqueado (Calendario)</div>
+                <p class="text-gray-300 leading-relaxed">
+                    Para recibir alarmas aunque la app esté cerrada, agrega el recordatorio semanal recurrente a tu calendario o descarga tu agenda de mantenimientos próximos (incluye doble alarma: 7 días y 2 días antes).
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" onclick="openGoogleCalendarWeeklyOdo()" class="bg-graphite-800 hover:bg-graphite-700 border border-graphite-600 text-white font-bold px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-google text-ttr-lime"></i> Semanal en Google Cal
+                    </button>
+                    <button type="button" onclick="downloadWeeklyOdoICS()" class="bg-graphite-800 hover:bg-graphite-700 border border-graphite-600 text-white font-bold px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-arrow-down text-ttr-blue"></i> Semanal en .ics
+                    </button>
+                </div>
+                <button type="button" onclick="downloadAllUpcomingICS()" class="w-full bg-ttr-lime/15 hover:bg-ttr-lime/25 border border-ttr-lime/40 text-ttr-lime font-extrabold px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-calendar-days"></i> Descargar Todos los Próximos Mantenimientos (.ics)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- JAVASCRIPT PRINCIPAL Y LOGICA DE APLICACION -->
     <script>
         /* ==========================================================================
-           1. ARQUITECTURA MODULAR V2: CATALOGO DE MOTOCICLETAS
+1. ARQUITECTURA MODULAR V2: CATALOGO DE MOTOCICLETAS
            ========================================================================== */
         const MOTO_CATALOG = {
             "AKT_TTR_200_EURO3": {
@@ -829,7 +987,7 @@
         };
 
         /* ==========================================================================
-           2. TAREAS BASE OFICIALES DE FACTORIA DE LA AKT TTR 200 (MANUAL ORIGINAL)
+2. TAREAS BASE OFICIALES DE FACTORIA DE LA AKT TTR 200 (MANUAL ORIGINAL)
            ========================================================================== */
         const INITIAL_TASKS_DATABASE = [
             // 1. MOTOR Y ACEITE
@@ -1230,7 +1388,7 @@
                 nombre: "Revisión Técnico-Mecánica y de Gases",
                 categoria: "Documentación y Legal",
                 intervaloKm: null,
-                intervaloDias: 730, // 2 años primera vez moto nueva
+                intervaloDias: 730,
                 notaTecnica: "Moto nueva exenta por 2 años desde la fecha de matrícula/compra (08/09/2026). Luego anual.",
                 ultimoKm: null,
                 ultimaFecha: "2026-09-08",
@@ -1239,7 +1397,7 @@
         ];
 
         /* ==========================================================================
-           3. ESTADO GLOBAL DE LA APLICACIÓN
+3. ESTADO GLOBAL DE LA APLICACIÓN
            ========================================================================== */
         let userBike = {
             modelId: "AKT_TTR_200_EURO3",
@@ -1252,20 +1410,84 @@
             revisionesGarantia: [false, false, false, false, false]
         };
 
+        let alertsConfig = {
+            umbralKm: 300,
+            umbralDias: 7,
+            diaSemanal: "SU",
+            horaSemanal: "18:00",
+            ultimaNotificacionFecha: null
+        };
+
         let tasks = [];
         let odometerHistory = [];
         let serviceLogs = [];
         let tripChecklistState = {};
 
-        // Control de UI
+        // Control de UI y PWA
         let currentTab = 'mantenimientos';
         let currentFilterStatus = 'todos';
-        let calendarYear = 2026;
-        let calendarMonth = 8; // Septiembre (0-indexed)
+        const nowInit = new Date();
+        let calendarYear = nowInit.getFullYear();
+        let calendarMonth = nowInit.getMonth();
+        let deferredInstallPrompt = null;
 
         /* ==========================================================================
-           4. INICIALIZACIÓN Y PERSISTENCIA (LOCALSTORAGE)
+UTILIDADES DE FECHA LOCAL (EVITA DESFASES POR ZONA HORARIA)
            ========================================================================== */
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return new Date();
+            const parts = dateStr.split('-').map(Number);
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getTodayLocal() {
+            const n = new Date();
+            return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        }
+
+        /* ==========================================================================
+4. INICIALIZACIÓN, PWA Y PERSISTENCIA (LOCALSTORAGE)
+           ========================================================================== */
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('btnInstallPwa');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('btnInstallPwa');
+            if (btn) btn.classList.add('hidden');
+        });
+
+        async function triggerInstallPwa() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('btnInstallPwa');
+            if (btn) btn.classList.add('hidden');
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('MotoTrack PWA lista'))
+                    .catch((err) => console.error('Error registrando SW:', err));
+            });
+        }
+
         window.onload = function() {
             loadStateFromLocalStorage();
             initializeDefaultDataIfNeeded();
@@ -1276,6 +1498,8 @@
             renderTorqueTable();
             renderTripChecklist();
             renderHistoryTab();
+            updateNotificationUI();
+            checkAndTriggerAlerts(false);
         };
 
         function loadStateFromLocalStorage() {
@@ -1294,6 +1518,9 @@
 
                 const savedChecklist = localStorage.getItem('mototrack_checklist');
                 if (savedChecklist) tripChecklistState = JSON.parse(savedChecklist);
+
+                const savedAlerts = localStorage.getItem('mototrack_alerts_config');
+                if (savedAlerts) alertsConfig = { ...alertsConfig, ...JSON.parse(savedAlerts) };
             } catch (e) {
                 console.error("Error al cargar localStorage", e);
             }
@@ -1305,6 +1532,7 @@
             localStorage.setItem('mototrack_odoHistory', JSON.stringify(odometerHistory));
             localStorage.setItem('mototrack_logs', JSON.stringify(serviceLogs));
             localStorage.setItem('mototrack_checklist', JSON.stringify(tripChecklistState));
+            localStorage.setItem('mototrack_alerts_config', JSON.stringify(alertsConfig));
         }
 
         function initializeDefaultDataIfNeeded() {
@@ -1321,20 +1549,20 @@
         }
 
         /* ==========================================================================
-           5. CÁLCULOS INTELIGENTES Y TELEMETRÍA
+5. CÁLCULOS INTELIGENTES Y TELEMETRÍA
            ========================================================================== */
         function calculateAverageDailyKm() {
             if (userBike.promedioKmDiaManual && userBike.promedioKmDiaManual > 0) {
                 return parseFloat(userBike.promedioKmDiaManual);
             }
 
-            if (!odometerHistory || odometerHistory.length < 1) return 15.0; // Valor por defecto sensato
+            if (!odometerHistory || odometerHistory.length < 1) return 15.0;
 
             const firstReading = odometerHistory[0];
             const currentKm = userBike.odometroActual;
             
-            const firstDate = new Date(firstReading.fecha);
-            const today = new Date();
+            const firstDate = parseLocalDate(firstReading.fecha);
+            const today = getTodayLocal();
 
             const diffTime = Math.max(1, today - firstDate);
             const diffDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
@@ -1348,75 +1576,94 @@
         function getTaskCalculatedStatus(task) {
             const currentKm = userBike.odometroActual;
             const isUsada = userBike.condicion === 'usada';
+            const hasLastKm = task.ultimoKm !== null && task.ultimoKm !== undefined;
+            const hasLastDate = !!task.ultimaFecha;
 
             // Si es usada y nunca se ha registrado
-            if (isUsada && !task.ultimoKm && !task.ultimaFecha) {
+            if (isUsada && !hasLastKm && !hasLastDate) {
                 return {
                     estado: "sinregistro",
                     label: "Sin Registro — Inspeccionar",
                     colorClass: "border-ttr-blue text-ttr-blue bg-ttr-blue/10",
                     badgeColor: "bg-ttr-blue text-black",
                     kmRestantes: null,
+                    proximoKmTarget: null,
                     diasRestantes: null,
                     fechaEstimada: null,
                     porcentaje: 0
                 };
             }
 
-            let lastKm = task.ultimoKm;
-            let lastDateStr = task.ultimaFecha;
+            const lastKm = hasLastKm ? task.ultimoKm : 0;
+            const lastDateStr = hasLastDate ? task.ultimaFecha : (userBike.fechaCompra || formatDateISO(getTodayLocal()));
 
-            // Si es nueva y no hay registro previo, asume km 0 o fecha de compra
-            if (!lastKm && lastKm !== 0) {
-                lastKm = task.primerServicioKm ? 0 : 0;
-            }
-            if (!lastDateStr) {
-                lastDateStr = userBike.fechaCompra;
-            }
-
-            const targetKmInterval = (task.primerServicioKm && (!task.ultimoKm && task.ultimoKm !== 0))
+            const targetKmInterval = (task.primerServicioKm && !hasLastKm)
                 ? task.primerServicioKm 
                 : task.intervaloKm;
 
+            const today = getTodayLocal();
             let kmRestantes = null;
+            let proximoKmTarget = null;
+            let fechaPorKm = null;
+            let diasPorKm = null;
+
             if (targetKmInterval) {
-                const proximoKmTarget = lastKm + targetKmInterval;
+                proximoKmTarget = lastKm + targetKmInterval;
                 kmRestantes = proximoKmTarget - currentKm;
+                const avgKmDay = calculateAverageDailyKm();
+                diasPorKm = Math.ceil(kmRestantes / Math.max(1, avgKmDay));
+                const dKm = new Date(today);
+                dKm.setDate(dKm.getDate() + diasPorKm);
+                fechaPorKm = formatDateISO(dKm);
             }
 
-            let diasRestantes = null;
-            let fechaEstimada = null;
+            let fechaPorDias = null;
+            let diasPorFecha = null;
 
             if (task.intervaloDias && lastDateStr) {
-                const lastDateObj = new Date(lastDateStr);
+                const lastDateObj = parseLocalDate(lastDateStr);
                 const targetDateObj = new Date(lastDateObj);
                 targetDateObj.setDate(targetDateObj.getDate() + task.intervaloDias);
 
-                const today = new Date();
                 const diffTime = targetDateObj - today;
-                diasRestantes = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-                fechaEstimada = targetDateObj.toISOString().split('T')[0];
-            } else if (kmRestantes !== null) {
-                const avgKmDay = calculateAverageDailyKm();
-                const daysToKm = Math.ceil(kmRestantes / Math.max(1, avgKmDay));
-                const today = new Date();
-                const targetDateObj = new Date(today);
-                targetDateObj.setDate(targetDateObj.getDate() + daysToKm);
-                fechaEstimada = targetDateObj.toISOString().split('T')[0];
-                diasRestantes = daysToKm;
+                diasPorFecha = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                fechaPorDias = formatDateISO(targetDateObj);
             }
 
-            // Determinar Vencido, Próximo o Al Día
+            // Elegir la proyección más cercana (lo que ocurra primero: KM o días)
+            let diasRestantes = null;
+            let fechaEstimada = null;
+
+            if (diasPorKm !== null && diasPorFecha !== null) {
+                if (diasPorKm <= diasPorFecha) {
+                    diasRestantes = diasPorKm;
+                    fechaEstimada = fechaPorKm;
+                } else {
+                    diasRestantes = diasPorFecha;
+                    fechaEstimada = fechaPorDias;
+                }
+            } else if (diasPorFecha !== null) {
+                diasRestantes = diasPorFecha;
+                fechaEstimada = fechaPorDias;
+            } else if (diasPorKm !== null) {
+                diasRestantes = diasPorKm;
+                fechaEstimada = fechaPorKm;
+            }
+
+            // Determinar Vencido, Próximo o Al Día usando umbrales configurados
             let estado = "aldia";
             let label = "Al Día";
             let colorClass = "border-emerald-500/50 text-emerald-400 bg-emerald-500/10";
             let badgeColor = "bg-emerald-500 text-black";
 
-            const esVencidoKm = (kmRestantes !== null && kmRestantes <= 0);
-            const esVencidoDias = (diasRestantes !== null && diasRestantes <= 0);
+            const umbralKm = Math.max(50, parseInt(alertsConfig.umbralKm) || 300);
+            const umbralDias = Math.max(1, parseInt(alertsConfig.umbralDias) || 7);
 
-            const esProximoKm = (kmRestantes !== null && kmRestantes > 0 && kmRestantes <= 500);
-            const esProximoDias = (diasRestantes !== null && diasRestantes > 0 && diasRestantes <= 15);
+            const esVencidoKm = (kmRestantes !== null && kmRestantes <= 0);
+            const esVencidoDias = (diasPorFecha !== null && diasPorFecha <= 0);
+
+            const esProximoKm = (kmRestantes !== null && kmRestantes > 0 && kmRestantes <= umbralKm);
+            const esProximoDias = (diasRestantes !== null && diasRestantes > 0 && diasRestantes <= umbralDias);
 
             if (esVencidoKm || esVencidoDias) {
                 estado = "vencidos";
@@ -1430,15 +1677,18 @@
                 badgeColor = "bg-amber-500 text-black";
             }
 
-            // Porcentaje transcurrido
-            let porcentaje = 0;
+            // Porcentaje transcurrido (toma el mayor desgaste entre km y tiempo)
+            let pctKm = 0;
+            let pctDias = 0;
             if (targetKmInterval && kmRestantes !== null) {
                 const transcurrido = targetKmInterval - kmRestantes;
-                porcentaje = Math.min(100, Math.max(0, Math.round((transcurrido / targetKmInterval) * 100)));
-            } else if (task.intervaloDias && diasRestantes !== null) {
-                const transcurridoDias = task.intervaloDias - diasRestantes;
-                porcentaje = Math.min(100, Math.max(0, Math.round((transcurridoDias / task.intervaloDias) * 100)));
+                pctKm = Math.min(100, Math.max(0, Math.round((transcurrido / targetKmInterval) * 100)));
             }
+            if (task.intervaloDias && diasPorFecha !== null) {
+                const transcurridoDias = task.intervaloDias - diasPorFecha;
+                pctDias = Math.min(100, Math.max(0, Math.round((transcurridoDias / task.intervaloDias) * 100)));
+            }
+            const porcentaje = Math.max(pctKm, pctDias);
 
             return {
                 estado,
@@ -1446,6 +1696,7 @@
                 colorClass,
                 badgeColor,
                 kmRestantes,
+                proximoKmTarget,
                 diasRestantes,
                 fechaEstimada,
                 porcentaje
@@ -1453,7 +1704,372 @@
         }
 
         /* ==========================================================================
-           6. RENDERS Y UI COMPONENTES
+6. CENTRO DE ALERTAS: NOTIFICACIONES NATIVAS, GOOGLE CALENDAR Y .ICS
+           ========================================================================== */
+        function getUrgentTasks() {
+            return tasks
+                .map(t => ({ task: t, calc: getTaskCalculatedStatus(t) }))
+                .filter(item => item.calc.estado === 'vencidos' || item.calc.estado === 'proximos');
+        }
+
+        function updateNotificationUI() {
+            const urgent = getUrgentTasks();
+            const vencidosCount = urgent.filter(u => u.calc.estado === 'vencidos').length;
+            const proximosCount = urgent.filter(u => u.calc.estado === 'proximos').length;
+            const totalUrgent = urgent.length;
+
+            // Badges de campana
+            ['alertBadgeMobile', 'alertBadgeDesktop'].forEach(id => {
+                const badge = document.getElementById(id);
+                if (!badge) return;
+                if (totalUrgent > 0) {
+                    badge.textContent = totalUrgent;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
+
+            // Resumen barra rápida
+            const summaryEl = document.getElementById('alertsQuickSummary');
+            if (summaryEl) {
+                if (vencidosCount > 0) {
+                    summaryEl.innerHTML = `<span class="text-red-400 font-bold">Tienes ${vencidosCount} mantenimiento(s) vencido(s)</span> y ${proximosCount} próximo(s) (umbral: ${alertsConfig.umbralKm} km / ${alertsConfig.umbralDias} días).`;
+                } else if (proximosCount > 0) {
+                    summaryEl.innerHTML = `<span class="text-amber-400 font-bold">Tienes ${proximosCount} mantenimiento(s) próximo(s)</span> dentro de los próximos ${alertsConfig.umbralKm} km o ${alertsConfig.umbralDias} días.`;
+                } else {
+                    summaryEl.textContent = `Todo al día. Umbral activo: avisar a menos de ${alertsConfig.umbralKm} km o ${alertsConfig.umbralDias} días.`;
+                }
+            }
+
+            // Estado de permisos del navegador
+            let statusText = "No soportado";
+            let statusClass = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-graphite-700 text-gray-400";
+
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    statusText = "Avisos Activos";
+                    statusClass = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold";
+                } else if (Notification.permission === 'denied') {
+                    statusText = "Bloqueadas";
+                    statusClass = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-bold";
+                } else {
+                    statusText = "Sin activar";
+                    statusClass = "text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold";
+                }
+            }
+
+            ['notifStatusPill', 'modalNotifPermBadge'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.textContent = statusText;
+                    el.className = statusClass;
+                }
+            });
+        }
+
+        async function sendLocalNotification(title, body, tag = 'mototrack-alert') {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const options = {
+                body,
+                icon: 'icon.svg',
+                badge: 'icon.svg',
+                tag,
+                renotify: true
+            };
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && reg.showNotification) {
+                        await reg.showNotification(title, options);
+                        return;
+                    }
+                }
+                new Notification(title, options);
+            } catch (err) {
+                console.warn('No se pudo mostrar la notificación nativa:', err);
+            }
+        }
+
+        async function requestBrowserNotifications() {
+            if (!('Notification' in window)) {
+                alert('Tu navegador no soporta notificaciones nativas. Usa las alertas de Google Calendar o .ics.');
+                return;
+            }
+            const permission = await Notification.requestPermission();
+            updateNotificationUI();
+
+            if (permission === 'granted') {
+                await sendLocalNotification(
+                    'MotoTrack — Alertas Activadas',
+                    `Te avisaremos cuando falten menos de ${alertsConfig.umbralKm} km o ${alertsConfig.umbralDias} días para un mantenimiento.`,
+                    'mototrack-welcome'
+                );
+            } else if (permission === 'denied') {
+                alert('Las notificaciones están bloqueadas para este sitio. Habilítalas en el candado junto a la barra de dirección del navegador.');
+            }
+        }
+
+        function checkAndTriggerAlerts(force = false) {
+            updateNotificationUI();
+            if (!('Notification' in window) || Notification.permission !== 'granted') {
+                if (force) requestBrowserNotifications();
+                return;
+            }
+
+            const todayStr = formatDateISO(getTodayLocal());
+            if (!force && alertsConfig.ultimaNotificacionFecha === todayStr) return;
+
+            const urgent = getUrgentTasks();
+            if (urgent.length === 0) {
+                if (force) {
+                    sendLocalNotification(
+                        'MotoTrack — Todo al día',
+                        `Tu AKT TTR 200 (${userBike.odometroActual.toLocaleString()} km) no tiene mantenimientos vencidos ni próximos.`,
+                        'mototrack-status'
+                    );
+                }
+                return;
+            }
+
+            const top = urgent.slice(0, 3).map(u => {
+                const kmTxt = u.calc.kmRestantes !== null
+                    ? (u.calc.kmRestantes <= 0 ? `pasado ${Math.abs(u.calc.kmRestantes)} km` : `faltan ${u.calc.kmRestantes} km`)
+                    : (u.calc.diasRestantes <= 0 ? 'vencido' : `en ${u.calc.diasRestantes} días`);
+                return `• ${u.task.nombre} (${kmTxt})`;
+            }).join('\n');
+
+            const extra = urgent.length > 3 ? `\n+ ${urgent.length - 3} proceso(s) adicional(es).` : '';
+            sendLocalNotification(
+                `MotoTrack: ${urgent.length} alerta(s) en tu TTR 200`,
+                top + extra,
+                'mototrack-daily'
+            );
+
+            alertsConfig.ultimaNotificacionFecha = todayStr;
+            saveStateToLocalStorage();
+        }
+
+        function openAlertsModal() {
+            document.getElementById('alertUmbralKm').value = alertsConfig.umbralKm;
+            document.getElementById('alertUmbralDias').value = alertsConfig.umbralDias;
+            document.getElementById('alertDiaSemanal').value = alertsConfig.diaSemanal;
+            document.getElementById('alertHoraSemanal').value = alertsConfig.horaSemanal;
+            updateNotificationUI();
+            openModal('modalAlerts');
+        }
+
+        function saveAlertsConfig(e) {
+            e.preventDefault();
+            alertsConfig.umbralKm = Math.max(50, parseInt(document.getElementById('alertUmbralKm').value) || 300);
+            alertsConfig.umbralDias = Math.max(1, parseInt(document.getElementById('alertUmbralDias').value) || 7);
+            alertsConfig.diaSemanal = document.getElementById('alertDiaSemanal').value;
+            alertsConfig.horaSemanal = document.getElementById('alertHoraSemanal').value || "18:00";
+
+            saveStateToLocalStorage();
+            renderMaintenanceList();
+            updateNotificationUI();
+            closeModal('modalAlerts');
+        }
+
+        /* --- GENERADORES DE GOOGLE CALENDAR Y ARCHIVOS .ICS --- */
+        function escapeICS(str) {
+            return String(str || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/;/g, '\\;')
+                .replace(/,/g, '\\,')
+                .replace(/\n/g, '\\n');
+        }
+
+        function formatICSAllDay(dateObj) {
+            return `${dateObj.getFullYear()}${String(dateObj.getMonth() + 1).padStart(2, '0')}${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+
+        function getNextWeekdayDate(dayCode, timeStr) {
+            const map = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+            const targetDay = map[dayCode] ?? 0;
+            const [hh, mm] = (timeStr || '18:00').split(':').map(Number);
+            const now = new Date();
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh || 18, mm || 0, 0);
+            let diff = (targetDay - d.getDay() + 7) % 7;
+            if (diff === 0 && d <= now) diff = 7;
+            d.setDate(d.getDate() + diff);
+            return d;
+        }
+
+        function formatICSDateTimeLocal(d) {
+            return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
+        }
+
+        function downloadICSFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function getTargetDateForCalendar(calc) {
+            const today = getTodayLocal();
+            if (!calc.fechaEstimada) {
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                return tomorrow;
+            }
+            const est = parseLocalDate(calc.fechaEstimada);
+            if (est < today) {
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                return tomorrow;
+            }
+            return est;
+        }
+
+        function openGoogleCalendarTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const calc = getTaskCalculatedStatus(task);
+            const startDate = getTargetDateForCalendar(calc);
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 1);
+
+            const title = `🏍️ MotoTrack TTR 200: ${task.nombre}`;
+            const details = [
+                `Categoría: ${task.categoria}`,
+                calc.proximoKmTarget ? `Kilometraje objetivo: ${calc.proximoKmTarget.toLocaleString()} km (Actual: ${userBike.odometroActual.toLocaleString()} km)` : `Odómetro actual: ${userBike.odometroActual.toLocaleString()} km`,
+                task.costoEstimado ? `Costo estimado: $${task.costoEstimado.toLocaleString()} COP` : '',
+                `Nota técnica: ${task.notaTecnica}`,
+                `Abrir MotoTrack: ${window.location.href}`
+            ].filter(Boolean).join('\n');
+
+            const dates = `${formatICSAllDay(startDate)}/${formatICSAllDay(endDate)}`;
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&details=${encodeURIComponent(details)}`;
+            window.open(url, '_blank', 'noopener');
+        }
+
+        function buildTaskVEvent(task, calc) {
+            const startDate = getTargetDateForCalendar(calc);
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + 1);
+
+            const summary = `MotoTrack TTR 200: ${task.nombre}`;
+            const desc = [
+                `Categoría: ${task.categoria}`,
+                calc.proximoKmTarget ? `KM objetivo: ${calc.proximoKmTarget} km` : '',
+                `Nota técnica: ${task.notaTecnica}`,
+                `App: ${window.location.href}`
+            ].filter(Boolean).join('\n');
+
+            return [
+                'BEGIN:VEVENT',
+                `UID:mototrack-${task.id}-${formatICSAllDay(startDate)}@mototrack.local`,
+                `DTSTAMP:${formatICSDateTimeLocal(new Date())}Z`,
+                `DTSTART;VALUE=DATE:${formatICSAllDay(startDate)}`,
+                `DTEND;VALUE=DATE:${formatICSAllDay(endDate)}`,
+                `SUMMARY:${escapeICS(summary)}`,
+                `DESCRIPTION:${escapeICS(desc)}`,
+                'BEGIN:VALARM',
+                'TRIGGER:-P7D',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:${escapeICS('Faltan 7 días: ' + task.nombre)}`,
+                'END:VALARM',
+                'BEGIN:VALARM',
+                'TRIGGER:-P2D',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:${escapeICS('Faltan 2 días: ' + task.nombre)}`,
+                'END:VALARM',
+                'END:VEVENT'
+            ].join('\r\n');
+        }
+
+        function downloadTaskICS(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const calc = getTaskCalculatedStatus(task);
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//MotoTrack//AKT TTR 200//ES',
+                'CALSCALE:GREGORIAN',
+                buildTaskVEvent(task, calc),
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            downloadICSFile(`MotoTrack_${task.id}.ics`, ics);
+        }
+
+        function openGoogleCalendarWeeklyOdo() {
+            const start = getNextWeekdayDate(alertsConfig.diaSemanal, alertsConfig.horaSemanal);
+            const end = new Date(start.getTime() + 15 * 60000);
+            const title = `🏍️ MotoTrack: Actualizar odómetro AKT TTR 200`;
+            const details = `Revisa el tablero de tu moto y registra el kilometraje actual en MotoTrack para mantener al día tus mantenimientos y no pasarte de ningún corte.\n\nAbrir MotoTrack: ${window.location.href}`;
+            const dates = `${formatICSDateTimeLocal(start)}/${formatICSDateTimeLocal(end)}`;
+            const recur = `RRULE:FREQ=WEEKLY;BYDAY=${alertsConfig.diaSemanal}`;
+
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&recur=${encodeURIComponent(recur)}&details=${encodeURIComponent(details)}`;
+            window.open(url, '_blank', 'noopener');
+        }
+
+        function downloadWeeklyOdoICS() {
+            const start = getNextWeekdayDate(alertsConfig.diaSemanal, alertsConfig.horaSemanal);
+            const end = new Date(start.getTime() + 15 * 60000);
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//MotoTrack//AKT TTR 200//ES',
+                'BEGIN:VEVENT',
+                `UID:mototrack-weekly-odo-${Date.now()}@mototrack.local`,
+                `DTSTAMP:${formatICSDateTimeLocal(new Date())}Z`,
+                `DTSTART:${formatICSDateTimeLocal(start)}`,
+                `DTEND:${formatICSDateTimeLocal(end)}`,
+                `RRULE:FREQ=WEEKLY;BYDAY=${alertsConfig.diaSemanal}`,
+                'SUMMARY:MotoTrack: Actualizar odómetro AKT TTR 200',
+                `DESCRIPTION:${escapeICS('Registra el kilometraje semanal en MotoTrack: ' + window.location.href)}`,
+                'BEGIN:VALARM',
+                'TRIGGER:-PT15M',
+                'ACTION:DISPLAY',
+                'DESCRIPTION:Hora de anotar el kilometraje de tu TTR 200',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            downloadICSFile('MotoTrack_Recordatorio_Semanal_Odometro.ics', ics);
+        }
+
+        function downloadAllUpcomingICS() {
+            const events = [];
+            tasks.forEach(task => {
+                const calc = getTaskCalculatedStatus(task);
+                if (calc.estado === 'sinregistro' || !calc.fechaEstimada) return;
+                if (calc.diasRestantes !== null && calc.diasRestantes <= 180) {
+                    events.push(buildTaskVEvent(task, calc));
+                }
+            });
+
+            if (events.length === 0) {
+                alert('No hay mantenimientos proyectados para los próximos 6 meses.');
+                return;
+            }
+
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//MotoTrack//AKT TTR 200//ES',
+                'CALSCALE:GREGORIAN',
+                ...events,
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            downloadICSFile(`MotoTrack_Agenda_TTR200_${formatDateISO(getTodayLocal())}.ics`, ics);
+        }
+
+        /* ==========================================================================
+7. RENDERS Y UI COMPONENTES
            ========================================================================== */
         function renderHeaderTelemetry() {
             document.getElementById('currentOdoDisplay').textContent = userBike.odometroActual.toLocaleString();
@@ -1479,11 +2095,14 @@
             }
 
             // Progreso Garantía (24 Meses o 24,000 KM)
-            const startDate = new Date(userBike.fechaCompra || "2026-09-08");
+            const startDate = parseLocalDate(userBike.fechaCompra || "2026-09-08");
             const endDate = new Date(startDate);
             endDate.setFullYear(endDate.getFullYear() + 2);
 
-            const today = new Date();
+            const endLabel = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+            document.getElementById('warrantyEndDateLabel').textContent = `Límite Tiempo: ${endLabel}`;
+
+            const today = getTodayLocal();
             const totalDays = (endDate - startDate) / (1000 * 60 * 60 * 24);
             const elapsedDays = (today - startDate) / (1000 * 60 * 60 * 24);
             
@@ -1505,7 +2124,7 @@
                 warrantyStatusText.className = "text-xs font-mono text-emerald-400 font-bold";
             }
 
-            // Botones Revisiones Gratuitas
+            // Botones Revisiones
             for (let i = 0; i < 5; i++) {
                 const btn = document.getElementById(`revBtn${i}`);
                 const icon = document.getElementById(`revIcon${i}`);
@@ -1614,6 +2233,14 @@
                                 Último: ${task.ultimoKm !== null ? `${task.ultimoKm} km` : 'Sin datos'}
                             </div>
                             <div class="flex items-center space-x-1.5">
+                                ${calc.estado !== 'sinregistro' ? `
+                                    <button onclick="openGoogleCalendarTask('${task.id}')" class="bg-graphite-900 hover:bg-graphite-700 border border-graphite-600 text-gray-200 text-xs px-2 py-1.5 rounded-lg transition" title="Programar alerta en Google Calendar">
+                                        <i class="fa-regular fa-calendar-plus text-ttr-blue"></i>
+                                    </button>
+                                    <button onclick="downloadTaskICS('${task.id}')" class="bg-graphite-900 hover:bg-graphite-700 border border-graphite-600 text-gray-200 text-xs px-2 py-1.5 rounded-lg transition" title="Descargar alerta .ics (avisos 7 y 2 días antes)">
+                                        <i class="fa-solid fa-bell text-amber-400"></i>
+                                    </button>
+                                ` : ''}
                                 <button onclick="openLogServiceModal('${task.id}')" class="bg-ttr-lime hover:bg-lime-400 text-black font-extrabold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 shadow">
                                     <i class="fa-solid fa-check"></i> Registrar
                                 </button>
@@ -1624,11 +2251,12 @@
                 grid.innerHTML += cardHtml;
             });
 
-            // Actualizar contadores superiores
+            // Actualizar contadores superiores y badges de alerta
             document.getElementById('countVencidos').textContent = counts.vencidos;
             document.getElementById('countProximos').textContent = counts.proximos;
             document.getElementById('countAlDia').textContent = counts.aldia;
             document.getElementById('countSinRegistro').textContent = counts.sinregistro;
+            updateNotificationUI();
         }
 
         function setFilterStatus(status) {
@@ -1638,7 +2266,7 @@
         }
 
         /* ==========================================================================
-           7. PESTAÑA CALENDARIO INTERACTIVO
+8. PESTAÑA CALENDARIO INTERACTIVO
            ========================================================================== */
         function renderCalendar() {
             const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -1647,32 +2275,22 @@
             const daysGrid = document.getElementById('calendarDaysGrid');
             daysGrid.innerHTML = '';
 
-            const firstDayIndex = new Date(calendarYear, calendarMonth, 1).getDay(); // 0 is Sun
-            // Convert to Mon=0 ... Sun=6
+            const firstDayIndex = new Date(calendarYear, calendarMonth, 1).getDay();
             const startingDay = (firstDayIndex === 0) ? 6 : firstDayIndex - 1;
             const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
 
-            // Relleno mes anterior
             for (let i = 0; i < startingDay; i++) {
                 daysGrid.innerHTML += `<div class="h-16 bg-graphite-900/30 rounded-xl border border-graphite-800/40"></div>`;
             }
 
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = formatDateISO(getTodayLocal());
 
             for (let day = 1; day <= daysInMonth; day++) {
-                const currentDayObj = new Date(calendarYear, calendarMonth, day);
-                // Adjust timezone offset for YYYY-MM-DD format
                 const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-                // Buscar eventos en esta fecha
                 const dayLogs = serviceLogs.filter(l => l.fecha === dateStr);
                 const dayOdoLogs = odometerHistory.filter(o => o.fecha === dateStr);
-
-                // Mantenimientos estimadas que caen en este día
-                const dueTasks = tasks.filter(t => {
-                    const calc = getTaskCalculatedStatus(t);
-                    return calc.fechaEstimada === dateStr;
-                });
+                const dueTasks = tasks.filter(t => getTaskCalculatedStatus(t).fechaEstimada === dateStr);
 
                 let dots = '';
                 if (dayLogs.length > 0) dots += `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>`;
@@ -1767,16 +2385,24 @@
                             <span class="${calc.badgeColor} text-[9px] px-1.5 py-0.5 rounded font-mono">${calc.label}</span>
                         </div>
                         <p class="text-gray-400 text-[11px] mb-2">Categoría: ${t.categoria}</p>
-                        <button onclick="openLogServiceModal('${t.id}')" class="w-full bg-ttr-lime text-black font-extrabold py-1 rounded-lg text-center text-xs">
-                            Registrar Realizado
-                        </button>
+                        <div class="flex gap-1.5">
+                            <button onclick="openGoogleCalendarTask('${t.id}')" class="bg-graphite-800 hover:bg-graphite-700 border border-graphite-600 text-ttr-blue font-bold px-2.5 py-1.5 rounded-lg" title="Google Calendar">
+                                <i class="fa-regular fa-calendar-plus"></i>
+                            </button>
+                            <button onclick="downloadTaskICS('${t.id}')" class="bg-graphite-800 hover:bg-graphite-700 border border-graphite-600 text-amber-400 font-bold px-2.5 py-1.5 rounded-lg" title="Descargar .ics">
+                                <i class="fa-solid fa-bell"></i>
+                            </button>
+                            <button onclick="openLogServiceModal('${t.id}')" class="flex-1 bg-ttr-lime text-black font-extrabold py-1.5 rounded-lg text-center text-xs">
+                                Registrar Realizado
+                            </button>
+                        </div>
                     </div>
                 `;
             });
         }
 
         /* ==========================================================================
-           8. PESTAÑA MANUAL, TORQUES Y CHECKLIST DE VIAJE
+9. PESTAÑA MANUAL, TORQUES Y CHECKLIST DE VIAJE
            ========================================================================== */
         const TORQUE_DATA = [
             { rosca: "M4", g46: "1.2 - 1.5", g56: "1.5 - 2.0", g88: "2.8 - 3.2", g109: "4.0 - 4.5", g129: "4.8 - 5.2" },
@@ -1864,31 +2490,28 @@
         }
 
         /* ==========================================================================
-           9. HISTORIAL, RESPALDO Y MODALES
+10. HISTORIAL, RESPALDO Y MODALES
            ========================================================================== */
         function renderHistoryTab() {
-            // Totales KPI
             const totalCost = serviceLogs.reduce((acc, curr) => acc + (parseFloat(curr.costo) || 0), 0);
             document.getElementById('totalCostDisplay').textContent = `$${totalCost.toLocaleString()} COP`;
             document.getElementById('totalLogsDisplay').textContent = serviceLogs.length;
             document.getElementById('totalOdoLogsDisplay').textContent = odometerHistory.length;
 
-            // Timeline
             const timeline = document.getElementById('historyTimelineList');
             timeline.innerHTML = '';
 
-            // Combinar mantenimientos y lecturas de odómetro
             const combined = [
                 ...serviceLogs.map(l => ({ ...l, type: 'service' })),
                 ...odometerHistory.map(o => ({ ...o, type: 'odometer' }))
-            ].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            ].sort((a, b) => parseLocalDate(b.fecha) - parseLocalDate(a.fecha));
 
             if (combined.length === 0) {
                 timeline.innerHTML = `<p class="text-xs text-gray-400 text-center py-8">Aún no hay registros guardados en la bitácora.</p>`;
                 return;
             }
 
-            combined.forEach((item, index) => {
+            combined.forEach(item => {
                 if (item.type === 'service') {
                     timeline.innerHTML += `
                         <div class="bg-graphite-900 border border-graphite-700 p-4 rounded-xl flex items-start justify-between gap-3 text-xs">
@@ -1942,13 +2565,12 @@
         }
 
         /* ==========================================================================
-           10. NAVEGACIÓN PESTAÑAS & MODALES
+11. NAVEGACIÓN PESTAÑAS & MODALES
            ========================================================================== */
         function switchTab(tabName) {
             currentTab = tabName;
             document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
             
-            // Reset tab styles
             ['Mantenimientos', 'Calendario', 'Manual', 'Historial'].forEach(t => {
                 const btn = document.getElementById(`tabBtn${t}`);
                 if (btn) {
@@ -1978,7 +2600,7 @@
             document.getElementById('modalLogTitle').textContent = `Registrar: ${task.nombre}`;
             document.getElementById('modalLogCategory').textContent = task.categoria;
             document.getElementById('modalLogKm').value = userBike.odometroActual;
-            document.getElementById('modalLogDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modalLogDate').value = formatDateISO(getTodayLocal());
             document.getElementById('modalLogCost').value = task.costoEstimado || 0;
             document.getElementById('modalLogShop').value = '';
             document.getElementById('modalLogNotes').value = '';
@@ -1998,17 +2620,14 @@
             const shop = document.getElementById('modalLogShop').value;
             const notes = document.getElementById('modalLogNotes').value;
 
-            // Actualizar tarea
             task.ultimoKm = km;
             task.ultimaFecha = date;
 
-            // Si el km registrado es superior al actual de la moto, actualizar odómetro
             if (km > userBike.odometroActual) {
                 userBike.odometroActual = km;
                 odometerHistory.push({ fecha: date, km: km, nota: `Actualizado por mantenimiento: ${task.nombre}` });
             }
 
-            // Guardar en log
             const logEntry = {
                 id: 'log_' + Date.now(),
                 taskId: task.id,
@@ -2029,11 +2648,12 @@
             renderHeaderTelemetry();
             renderBreakInAndWarranty();
             renderMaintenanceList();
+            if (currentTab === 'calendario') renderCalendar();
         }
 
         function openOdometerModal() {
             document.getElementById('modalOdoInput').value = userBike.odometroActual;
-            document.getElementById('modalOdoDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modalOdoDate').value = formatDateISO(getTodayLocal());
             document.getElementById('modalOdoNote').value = '';
             openModal('modalOdometer');
         }
@@ -2053,6 +2673,11 @@
             renderHeaderTelemetry();
             renderBreakInAndWarranty();
             renderMaintenanceList();
+            if (currentTab === 'calendario') renderCalendar();
+            // Al actualizar odómetro, avisa inmediatamente si algo entró en alerta
+            if (getUrgentTasks().length > 0 && 'Notification' in window && Notification.permission === 'granted') {
+                checkAndTriggerAlerts(true);
+            }
         }
 
         function openBikeConfigModal() {
@@ -2097,87 +2722,3 @@
 
         function saveNewCustomTask(e) {
             e.preventDefault();
-            const name = document.getElementById('newTaskName').value;
-            const category = document.getElementById('newTaskCategory').value;
-            const intervalKm = parseInt(document.getElementById('newTaskIntervalKm').value) || null;
-            const intervalDays = parseInt(document.getElementById('newTaskIntervalDays').value) || null;
-            const cost = parseFloat(document.getElementById('newTaskCost').value) || 0;
-            const techNote = document.getElementById('newTaskTechnicalNote').value || 'Mantenimiento personalizado creado por el usuario.';
-
-            const newTask = {
-                id: 'cust_' + Date.now(),
-                nombre: name,
-                categoria: category,
-                intervaloKm: intervalKm,
-                intervaloDias: intervalDays,
-                notaTecnica: techNote,
-                ultimoKm: null,
-                ultimaFecha: null,
-                costoEstimado: cost
-            };
-
-            tasks.push(newTask);
-            saveStateToLocalStorage();
-            closeModal('modalNewTask');
-            renderMaintenanceList();
-        }
-
-        /* ==========================================================================
-           11. EXPORTACIÓN E IMPORTACIÓN DE DATOS (JSON)
-           ========================================================================== */
-        function exportBackupJSON() {
-            const dataObj = {
-                userBike,
-                tasks,
-                odometerHistory,
-                serviceLogs,
-                tripChecklistState,
-                exportDate: new Date().toISOString()
-            };
-
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataObj, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `MotoTrack_AKT_TTR200_Respaldo_${new Date().toISOString().split('T')[0]}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        }
-
-        function importBackupJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (imported.userBike && imported.tasks) {
-                        userBike = imported.userBike;
-                        tasks = imported.tasks;
-                        odometerHistory = imported.odometerHistory || [];
-                        serviceLogs = imported.serviceLogs || [];
-                        tripChecklistState = imported.tripChecklistState || {};
-
-                        saveStateToLocalStorage();
-                        alert("¡Respaldo importado con éxito!");
-                        window.location.reload();
-                    } else {
-                        alert("El archivo no contiene un formato de respaldo válido para MotoTrack.");
-                    }
-                } catch (err) {
-                    alert("Error al procesar el archivo JSON: " + err.message);
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function resetToFactoryData() {
-            if (confirm("¿Estás seguro de restablecer todos los datos a los de fábrica? Se borrará el historial guardado en este navegador.")) {
-                localStorage.clear();
-                window.location.reload();
-            }
-        }
-    </script>
-</body>
-</html>

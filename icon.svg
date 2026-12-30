@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f1419"/>
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#222d38" stroke-width="28"/>
+  <path d="M 129 383 A 180 180 0 1 1 383 383" fill="none" stroke="#c8e620" stroke-width="28" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="350" y2="170" stroke="#38bdf8" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="24" fill="#c8e620"/>
+  <text x="256" y="425" font-family="sans-serif" font-weight="800" font-size="72" fill="#ffffff" text-anchor="middle" letter-spacing="4">MT</text>
+</svg>
